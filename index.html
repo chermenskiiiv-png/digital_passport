@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Цифровой строительный паспорт</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f3f4f6;
+            color: #111827;
+            padding: 20px;
+        }
+
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Заголовок */
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 24px 28px;
+            border-radius: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        /* Форма входа */
+        .login-form {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 32px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .login-form h2 {
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        .user-info {
+            background: #e0e7ff;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Кнопки */
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #2a5298;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary:hover {
+            background: #1e3c72;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .btn-outline {
+            border: 1px solid #cbd5e1;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        /* Карточка проекта */
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .project-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .project-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0f172a;
+            word-break: break-word;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-draft { background: #fef3c7; color: #b45309; }
+        .status-in_progress { background: #dbeafe; color: #1e40af; }
+        .status-completed { background: #d1fae5; color: #065f46; }
+
+        .documents-section {
+            margin: 16px 0;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 12px;
+        }
+
+        .doc-list {
+            list-style: none;
+            margin-top: 8px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .doc-item {
+            background: #f8fafc;
+            padding: 6px 10px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .doc-name {
+            word-break: break-all;
+            flex: 1;
+        }
+
+        .remove-doc {
+            color: #94a3b8;
+            font-weight: bold;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+        .remove-doc:hover { color: #dc2626; }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            justify-content: flex-end;
+        }
+
+        /* Форма создания/редактирования */
+        .form-panel {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42,82,152,0.2);
+        }
+
+        .doc-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .doc-input-group input {
+            flex: 1;
+        }
+
+        .doc-tag {
+            background: #eef2ff;
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            margin: 4px 6px 4px 0;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .loader {
+            text-align: center;
+            padding: 40px;
+            color: #4b5563;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .success-message {
+            background: #d1fae5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 12px; }
+            .project-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 1.3rem; }
+            .card-header { flex-direction: column; gap: 8px; }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 28px;
+            color: #6b7280;
+        }
+
+        .role-badge {
+            font-size: 0.7rem;
+            background: #e9ecef;
+            padding: 2px 10px;
+            border-radius: 30px;
+            margin-left: 12px;
+        }
+
+        .connection-status {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .status-online {
+            background: #10b981;
+            color: white;
+        }
+
+        .status-offline {
+            background: #ef4444;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="app">
+        <div class="header" v-if="isAuthenticated">
+            <h1>🏗️ Цифровой строительный паспорт</h1>
+            <p>Управление проектами, документами и статусами строительства</p>
+            <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <span class="role-badge" style="background:rgba(255,255,255,0.2)">👤 {{ userInfo.username || 'Пользователь' }}</span>
+                <span class="role-badge" style="background:rgba(255,255,255,0.2)">👤 Режим: {{ isEditor ? 'Редактор' : 'Читатель' }}</span>
+                <button @click="toggleRole" class="btn-outline" style="background:white; font-size:0.75rem;">{{ isEditor ? 'Переключиться на читателя' : 'Переключиться на редактора' }}</button>
+                <button @click="logout" class="btn-logout" style="font-size:0.75rem;">🚪 Выйти</button>
+                <span :class="['connection-status', apiAvailable ? 'status-online' : 'status-offline']">
+                    {{ apiAvailable ? '✅ Сервер доступен' : '❌ Сервер недоступен' }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Форма входа -->
+        <div class="login-form" v-if="!isAuthenticated">
+            <h2>🔐 Авторизация</h2>
+            <div class="form-group">
+                <label>Логин</label>
+                <input v-model="loginForm.username" type="text" placeholder="Введите логин" @keyup.enter="login" />
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                <input v-model="loginForm.password" type="password" placeholder="Введите пароль" @keyup.enter="login" />
+            </div>
+            <div class="form-buttons">
+                <button @click="login" class="btn-primary">Войти</button>
+            </div>
+            <div v-if="loginError" class="error-message" style="margin-top: 16px;">
+                {{ loginError }}
+            </div>
+        </div>
+
+        <!-- Основной контент (только после авторизации) -->
+        <div v-if="isAuthenticated">
+            <!-- Форма создания/редактирования (только editor) -->
+            <div class="form-panel" v-if="isEditor">
+                <div class="form-title">{{ editingProject ? '✏️ Редактирование проекта' : '➕ Новый строительный проект' }}</div>
+                <div class="form-group">
+                    <label>Название проекта *</label>
+                    <input v-model="form.title" placeholder="Например: Жилой комплекс «Зелёный квартал»" />
+                </div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select v-model="form.status">
+                        <option value="draft">Черновик</option>
+                        <option value="in_progress">В работе</option>
+                        <option value="completed">Завершен</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Документы</label>
+                    <div class="doc-input-group">
+                        <input v-model="newDocName" @keyup.enter="addDocument" placeholder="Название документа" />
+                        <button @click="addDocument" class="btn-secondary">➕ Добавить</button>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+                        <span v-for="(doc, idx) in form.documents" :key="idx" class="doc-tag">
+                            📄 {{ doc }}
+                            <span @click="removeDocument(idx)" style="cursor:pointer; font-weight:bold;">&times;</span>
+                        </span>
+                        <span v-if="!form.documents.length" style="color:#94a3b8; font-size:0.8rem;">Нет документов</span>
+                    </div>
+                </div>
+                <div class="form-buttons">
+                    <button @click="submitProject" class="btn-primary">{{ editingProject ? 'Сохранить изменения' : 'Создать проект' }}</button>
+                    <button v-if="editingProject" @click="cancelEdit" class="btn-secondary">Отмена</button>
+                </div>
+            </div>
+
+            <!-- Список проектов -->
+            <h2 style="margin: 24px 0 16px 0;">📋 Строительные проекты</h2>
+
+            <div v-if="errorMessage" class="error-message">
+                ⚠️ {{ errorMessage }}
+            </div>
+
+            <div v-if="successMessage" class="success-message">
+                ✅ {{ successMessage }}
+            </div>
+
+            <div v-if="loading" class="loader">⏳ Загрузка проектов...</div>
+            <div v-else-if="projects.length === 0" class="empty-state">
+                🏗️ Нет проектов. Создайте первый строительный паспорт
+            </div>
+            <div v-else class="project-grid">
+                <div v-for="proj in projects" :key="proj.id" class="project-card">
+                    <div class="card-header">
+                        <div class="project-title">{{ proj.title }}</div>
+                        <div :class="['status-badge', `status-${proj.status.replace('_','')}`]">
+                            {{ statusText(proj.status) }}
+                        </div>
+                    </div>
+                    <div class="documents-section">
+                        <strong style="font-size:0.85rem;">📎 Документы</strong>
+                        <ul class="doc-list" v-if="proj.documents && proj.documents.length">
+                            <li v-for="(doc, idx) in proj.documents" :key="idx" class="doc-item">
+                                <span class="doc-name">📄 {{ doc }}</span>
+                                <span v-if="isEditor" @click="removeDocFromProject(proj.id, idx)" class="remove-doc" title="Удалить документ">✖</span>
+                            </li>
+                        </ul>
+                        <div v-else style="color:#9ca3af; font-size:0.75rem; margin-top:6px;">Нет документов</div>
+                    </div>
+                    <div class="card-actions">
+                        <button v-if="isEditor" @click="editProject(proj)" class="btn-secondary">✏️ Редактировать</button>
+                        <button v-if="isEditor" @click="deleteProject(proj.id)" class="btn-danger">🗑 Удалить</button>
+                        <span v-if="!isEditor" style="font-size:0.7rem; color:#6c757d;">🔒 только просмотр</span>
+                    </div>
+                    <div style="margin-top: 12px; font-size:0.7rem; color:#94a3b8;">
+                        📅 Создан: {{ formatDate(proj.created_at) }}<br>
+                        🔄 Обновлён: {{ formatDate(proj.updated_at) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+<script>
+    const { createApp, ref, onMounted, computed } = Vue;
+
+    // Подключение к локальному серверу
+    const API_BASE = 'http://127.0.0.1:8000/api';
+
+    createApp({
+        setup() {
+            const projects = ref([]);
+            const loading = ref(false);
+            const isEditor = ref(true);
+            const editingProject = ref(null);
+            const apiAvailable = ref(true);
+            const errorMessage = ref('');
+            const successMessage = ref('');
+
+            // Авторизация
+            const isAuthenticated = ref(false);
+            const authToken = ref(null);
+            const userInfo = ref({});
+            const loginForm = ref({ username: '', password: '' });
+            const loginError = ref('');
+
+            // Форма
+            const form = ref({
+                title: '',
+                status: 'draft',
+                documents: []
+            });
+            const newDocName = ref('');
+
+            // Вспомогательная функция для добавления токена в headers
+            const getAuthHeaders = () => {
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+                if (authToken.value) {
+                    headers['Authorization'] = `Token ${authToken.value}`;
+                    // Если используется Bearer вместо Token:
+                    // headers['Authorization'] = `Bearer ${authToken.value}`;
+                }
+                return headers;
+            };
+
+            // Вспомогательные функции
+            const statusText = (status) => {
+                const map = {
+                    draft: 'Черновик',
+                    in_progress: 'В работе',
+                    completed: 'Завершен'
+                };
+                return map[status] || status;
+            };
+
+            const formatDate = (dateStr) => {
+                if (!dateStr) return '—';
+                const date = new Date(dateStr);
+                return date.toLocaleDateString('ru-RU', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+            };
+
+            const showError = (msg) => {
+                errorMessage.value = msg;
+                setTimeout(() => { errorMessage.value = ''; }, 5000);
+            };
+
+            const showSuccess = (msg) => {
+                successMessage.value = msg;
+                setTimeout(() => { successMessage.value = ''; }, 3000);
+            };
+
+            // Функция входа
+            const login = async () => {
+                if (!loginForm.value.username || !loginForm.value.password) {
+                    loginError.value = 'Введите логин и пароль';
+                    return;
+                }
+
+                loginError.value = '';
+
+                try {
+                    // Пробуем разные эндпоинты для получения токена
+                    let response;
+                    let tokenData;
+
+                    // Попытка 1: стандартный DRF token auth
+                    try {
+                        response = await fetch(`${API_BASE}/auth/token/`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                username: loginForm.value.username,
+                                password: loginForm.value.password
+                            })
+                        });
+                        console.log(response)
+
+                        if (response.ok) {
+                            tokenData = await response.json();
+                            authToken.value = tokenData.token || tokenData.access_token;
+                        }
+                    } catch (e) {
+                        console.log('Попытка 1 не удалась', e);
+                    }
+
+                    // Попытка 2: /api-token-auth/
+                    if (!authToken.value) {
+                        response = await fetch(`${API_BASE}/auth/token/`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                username: loginForm.value.username,
+                                password: loginForm.value.password
+                            })
+                        });
+
+                        if (response.ok) {
+                            tokenData = await response.json();
+                            authToken.value = tokenData.token;
+                        }
+                    }
+
+                    // Попытка 3: /auth/token/login/ (Django Rest Auth)
+                    if (!authToken.value) {
+                        response = await fetch(`${API_BASE}/auth/token/login/`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                username: loginForm.value.username,
+                                password: loginForm.value.password
+                            })
+                        });
+
+                        if (response.ok) {
+                            tokenData = await response.json();
+                            authToken.value = tokenData.auth_token;
+                        }
+                    }
+
+                    if (!authToken.value) {
+                        throw new Error('Не удалось получить токен');
+                    }
+
+                    // Сохраняем токен в localStorage
+                    localStorage.setItem('auth_token', authToken.value);
+                    localStorage.setItem('username', loginForm.value.username);
+
+                    userInfo.value = { username: loginForm.value.username };
+                    isAuthenticated.value = true;
+
+                    // Загружаем проекты после успешного входа
+                    await fetchProjects();
+
+                    showSuccess(`Добро пожаловать, ${loginForm.value.username}!`);
+
+                } catch (err) {
+                    console.error('Login error:', err);
+                    loginError.value = 'Ошибка авторизации. Проверьте логин и пароль.';
+                }
+            };
+
+            // Функция выхода
+            const logout = () => {
+                authToken.value = null;
+                isAuthenticated.value = false;
+                userInfo.value = {};
+                localStorage.removeItem('auth_token');
+                localStorage.removeItem('username');
+                projects.value = [];
+                showSuccess('Вы вышли из системы');
+            };
+
+            // Проверка сохранённого токена при загрузке
+            const checkStoredToken = () => {
+                const storedToken = localStorage.getItem('auth_token');
+                const storedUsername = localStorage.getItem('username');
+                if (storedToken) {
+                    authToken.value = storedToken;
+                    userInfo.value = { username: storedUsername };
+                    isAuthenticated.value = true;
+                    return true;
+                }
+                return false;
+            };
+
+            // Функции работы с API (с токеном)
+            const checkApiConnection = async () => {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 3000);
+                    const res = await fetch(`${API_BASE}/projects/`, {
+                        signal: controller.signal,
+                        headers: getAuthHeaders()
+                    });
+                    clearTimeout(timeoutId);
+                    apiAvailable.value = res.ok || res.status === 404 || res.status === 401;
+                    return apiAvailable.value;
+                } catch (err) {
+                    apiAvailable.value = false;
+                    return false;
+                }
+            };
+
+            const fetchProjects = async () => {
+                if (!isAuthenticated.value) return;
+
+                loading.value = true;
+                errorMessage.value = '';
+
+                try {
+                    const res = await fetch(`${API_BASE}/projects/`, {
+                        headers: getAuthHeaders()
+                    });
+
+                    if (res.status === 401) {
+                        // Токен недействителен - выходим
+                        logout();
+                        showError('Сессия истекла. Войдите заново.');
+                        return;
+                    }
+
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+                    }
+
+                    const data = await res.json();
+                    projects.value = Array.isArray(data) ? data : [];
+                    apiAvailable.value = true;
+                    console.log('✅ Загружено проектов:', projects.value.length);
+                } catch (err) {
+                    console.error('Ошибка загрузки:', err);
+                    apiAvailable.value = false;
+                    showError(`Не удалось подключиться к серверу ${API_BASE}. Убедитесь, что сервер запущен.`);
+                    projects.value = [];
+                } finally {
+                    loading.value = false;
+                }
+            };
+
+            const createProject = async (projectData) => {
+                try {
+                    const res = await fetch(`${API_BASE}/projects/`, {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify(projectData)
+                    });
+
+                    if (res.status === 401) {
+                        logout();
+                        showError('Сессия истекла. Войдите заново.');
+                        return false;
+                    }
+
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+
+                    const newProj = await res.json();
+                    projects.value.unshift(newProj);
+                    showSuccess('Проект успешно создан!');
+                    return true;
+                } catch (err) {
+                    console.error('Create error:', err);
+                    showError('Ошибка создания проекта: ' + err.message);
+                    return false;
+                }
+            };
+
+            const updateProject = async (id, projectData) => {
+                try {
+                    const res = await fetch(`${API_BASE}/projects/${id}/`, {
+                        method: 'PUT',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify(projectData)
+                    });
+
+                    if (res.status === 401) {
+                        logout();
+                        showError('Сессия истекла. Войдите заново.');
+                        return false;
+                    }
+
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+
+                    const updated = await res.json();
+                    const idx = projects.value.findIndex(p => p.id === id);
+                    if (idx !== -1) projects.value[idx] = updated;
+                    showSuccess('Проект обновлён!');
+                    return true;
+                } catch (err) {
+                    console.error('Update error:', err);
+                    showError('Ошибка обновления проекта: ' + err.message);
+                    return false;
+                }
+            };
+
+            const deleteProjectRequest = async (id) => {
+                try {
+                    const res = await fetch(`${API_BASE}/projects/${id}/`, {
+                        method: 'DELETE',
+                        headers: getAuthHeaders()
+                    });
+
+                    if (res.status === 401) {
+                        logout();
+                        showError('Сессия истекла. Войдите заново.');
+                        return false;
+                    }
+
+                    if (!res.ok && res.status !== 404) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+
+                    projects.value = projects.value.filter(p => p.id !== id);
+                    showSuccess('Проект удалён');
+                    return true;
+                } catch (err) {
+                    console.error('Delete error:', err);
+                    showError('Ошибка удаления проекта: ' + err.message);
+                    return false;
+                }
+            };
+
+            // Действия UI
+            const submitProject = async () => {
+                if (!form.value.title.trim()) {
+                    showError('Введите название проекта');
+                    return;
+                }
+
+                if (!apiAvailable.value) {
+                    showError('Сервер недоступен. Невозможно сохранить проект.');
+                    return;
+                }
+
+                const payload = {
+                    title: form.value.title.trim(),
+                    status: form.value.status,
+                    documents: [...form.value.documents]
+                };
+
+                let success = false;
+                if (editingProject.value) {
+                    success = await updateProject(editingProject.value.id, payload);
+                } else {
+                    success = await createProject(payload);
+                }
+
+                if (success) {
+                    resetForm();
+                    await fetchProjects();
+                }
+            };
+
+            const editProject = (proj) => {
+                if (!isEditor.value) return;
+                editingProject.value = proj;
+                form.value = {
+                    title: proj.title,
+                    status: proj.status,
+                    documents: [...(proj.documents || [])]
+                };
+                newDocName.value = '';
+            };
+
+            const deleteProject = async (id) => {
+                if (!isEditor.value) return;
+                if (confirm('Удалить проект? Это действие необратимо.')) {
+                    await deleteProjectRequest(id);
+                }
+            };
+
+            const addDocument = () => {
+                if (newDocName.value.trim()) {
+                    form.value.documents.push(newDocName.value.trim());
+                    newDocName.value = '';
+                }
+            };
+
+            const removeDocument = (idx) => {
+                form.value.documents.splice(idx, 1);
+            };
+
+            const removeDocFromProject = async (projectId, docIndex) => {
+                if (!isEditor.value || !apiAvailable.value) return;
+
+                const proj = projects.value.find(p => p.id === projectId);
+                if (!proj) return;
+
+                const updatedDocs = [...proj.documents];
+                updatedDocs.splice(docIndex, 1);
+
+                await updateProject(projectId, { ...proj, documents: updatedDocs });
+                await fetchProjects();
+            };
+
+            const resetForm = () => {
+                form.value = { title: '', status: 'draft', documents: [] };
+                editingProject.value = null;
+                newDocName.value = '';
+            };
+
+            const cancelEdit = () => {
+                resetForm();
+            };
+
+            const toggleRole = () => {
+                isEditor.value = !isEditor.value;
+                if (!isEditor.value) {
+                    cancelEdit();
+                }
+            };
+
+            // При монтировании проверяем сохранённый токен
+            onMounted(async () => {
+                const hasToken = checkStoredToken();
+                if (hasToken) {
+                    await checkApiConnection();
+                    await fetchProjects();
+                }
+
+                // Периодическая проверка соединения
+                setInterval(async () => {
+                    if (isAuthenticated.value) {
+                        await checkApiConnection();
+                        if (apiAvailable.value && projects.value.length === 0) {
+                            await fetchProjects();
+                        }
+                    }
+                }, 30000);
+            });
+
+            return {
+                projects,
+                loading,
+                isEditor,
+                form,
+                newDocName,
+                editingProject,
+                apiAvailable,
+                errorMessage,
+                successMessage,
+                isAuthenticated,
+                userInfo,
+                loginForm,
+                loginError,
+                statusText,
+                formatDate,
+                login,
+                logout,
+                submitProject,
+                editProject,
+                deleteProject,
+                addDocument,
+                removeDocument,
+                removeDocFromProject,
+                cancelEdit,
+                toggleRole
+            };
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>
